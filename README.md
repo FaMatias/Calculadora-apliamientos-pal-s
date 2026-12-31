@@ -14,3 +14,9 @@ El optimizador prueba rejillas en ambas orientaciones y filas mixtas entrelazada
 Arrastrás para girar, pellizcás para zoom, desarmás el palé capa por capa. Sin registro y sin rastreadores: todo corre en tu navegador.
 
 👉 https://famatias.github.io/Calculadora-apliamientos-pal-s/
+
+## V2 — Repaletizar entre dos palés
+
+Ahora hay dos palés, ORIGEN y DESTINO, y cajas de verdad: cada una con su tamaño, peso, sección y si es frágil. Tocás una caja y tocás el otro palé, la arrastrás, o pulsás MOVER. El inventario es editable: agregás cajas chicas, medianas, grandes, cubo, larga o mini, con el peso que quieras.
+
+Y tiene consecuencias: estabilidad por palé, centro de gravedad visible como esfera, riesgo de vuelco, altura, peso, aprovechamiento de base y aplastamiento cuando ponés algo pesado sobre algo frágil o liviano — la caja se deforma y se inclina en 3D. Botones de auto-repaletizar por sección, pesado abajo y mezclar el origen para volver a empezar el desafío.

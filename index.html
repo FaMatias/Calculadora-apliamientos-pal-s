@@ -1,52 +1,59 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PALETIZA — Simulador 3D de paletización</title>
-<meta name="description" content="Simulador 3D de paletización: supermercado por secciones, centro logístico, fábrica de sacos y paletizadora robot. Optimiza capas, estabilidad, peso y altura. Sin registro.">
+<title>PALETIZA 3D — Repaletizá cajas mixtas entre dos palés</title>
+<meta name="description" content="Simulador 3D de repaletización: cajas de distintos tamaños, pesos y secciones, dos palés, estabilidad, centro de gravedad y aplastamiento. Sin registro.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#07090f;color:#eef2ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-#scene{position:fixed;inset:0}
-canvas{display:block}
-.hud{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
-.logo{font-weight:900;letter-spacing:.14em;font-size:22px;line-height:1;text-shadow:0 2px 18px #000}
-.logo span{color:#ffb300}
-.tag{font-size:11px;opacity:.75;letter-spacing:.08em;margin-top:4px;text-transform:uppercase}
-.stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
-.chip{background:rgba(10,14,24,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);border-radius:12px;padding:6px 9px;text-align:center;min-width:64px}
-.chip b{display:block;font-size:16px;color:#ffd54f}
-.chip i{font-style:normal;font-size:9px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
-.modes{position:fixed;left:0;right:0;bottom:calc(148px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;padding:0 10px;z-index:6;overflow-x:auto;scrollbar-width:none}
+#scene{position:fixed;inset:0;touch-action:none}canvas{display:block}
+.hud{position:fixed;top:0;left:0;right:0;padding:calc(9px + env(safe-area-inset-top)) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.logo{font-weight:900;letter-spacing:.13em;font-size:21px;line-height:1;text-shadow:0 2px 18px #000}.logo span{color:#ffb300}
+.tag{font-size:10px;opacity:.78;letter-spacing:.07em;margin-top:4px;text-transform:uppercase;max-width:38vw}
+.stats{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:64vw}
+.chip{background:rgba(10,14,24,.74);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(8px);border-radius:11px;padding:5px 8px;text-align:center;min-width:58px}
+.chip b{display:block;font-size:15px;color:#ffd54f}.chip.bad b{color:#ff5252}.chip i{font-style:normal;font-size:8px;letter-spacing:.09em;text-transform:uppercase;opacity:.72}
+#step{position:fixed;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;background:rgba(255,179,0,.94);color:#171106;font-weight:900;font-size:13px;padding:9px 15px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.5);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.modes{position:fixed;left:0;right:0;bottom:calc(236px + env(safe-area-inset-bottom));display:flex;gap:7px;justify-content:flex-start;padding:0 10px;z-index:6;overflow-x:auto;scrollbar-width:none}
 .modes::-webkit-scrollbar{display:none}
-.mode{flex:0 0 auto;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,24,.78);color:#dbe4ff;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
-.mode.on{background:#ffb300;color:#14100a;border-color:#ffb300;box-shadow:0 6px 24px rgba(255,179,0,.45)}
-.panel{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:7;background:rgba(9,12,20,.86);border:1px solid rgba(255,255,255,.14);border-radius:20px;backdrop-filter:blur(14px);padding:12px 14px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
-.row{display:flex;gap:10px;align-items:center}
-.sliders{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;display:flex;justify-content:space-between}
-label output{color:#ffd54f;font-weight:800}
-input[type=range]{width:100%;accent-color:#ffb300;height:26px;margin:0}
-.actions{display:flex;gap:8px;margin-top:8px}
-button.big{flex:1;border:0;border-radius:14px;padding:14px 10px;font-weight:900;font-size:15px;cursor:pointer}
-#play{background:linear-gradient(135deg,#ffb300,#ff6f00);color:#171106;box-shadow:0 8px 26px rgba(255,143,0,.4)}
-#explode,#spin{flex:0 0 auto;background:#1b2338;color:#dbe4ff;border:1px solid rgba(255,255,255,.16)}
-#verdict{margin-top:9px;font-size:13px;line-height:1.35;color:#c9d6ff}
-#verdict b{color:#ffd54f}
-.legend{display:none;gap:6px;flex-wrap:wrap;margin-top:8px}
-.legend span{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;color:#10131c}
-.hint{position:fixed;top:86px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.65;z-index:4;pointer-events:none;text-shadow:0 1px 8px #000;white-space:nowrap}
-@media(min-width:760px){.panel{left:auto;width:430px}.modes{bottom:auto;top:92px;justify-content:flex-end;padding-right:16px}.logo{font-size:30px}}
+.mode{flex:0 0 auto;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,24,.8);color:#dbe4ff;border-radius:999px;padding:9px 13px;font-weight:800;font-size:12px;cursor:pointer}
+.mode.on{background:#ffb300;color:#14100a;border-color:#ffb300}
+.panel{position:fixed;left:9px;right:9px;bottom:calc(9px + env(safe-area-inset-bottom));z-index:7;background:rgba(9,12,20,.9);border:1px solid rgba(255,255,255,.15);border-radius:19px;backdrop-filter:blur(14px);padding:10px 12px;box-shadow:0 18px 50px rgba(0,0,0,.55);max-height:232px;overflow-y:auto}
+.tabs{display:flex;gap:6px;margin-bottom:9px}.tab{flex:1;border:1px solid rgba(255,255,255,.16);background:#151d30;color:#dbe4ff;border-radius:11px;padding:9px 4px;font-weight:900;font-size:12px;cursor:pointer}
+.tab.on{background:#ffb300;color:#171106;border-color:#ffb300}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+button.big{flex:1 1 30%;border:0;border-radius:13px;padding:13px 8px;font-weight:900;font-size:13px;cursor:pointer;background:#1b2338;color:#e7edff;border:1px solid rgba(255,255,255,.16)}
+#moveBtn{background:linear-gradient(135deg,#ffb300,#ff6f00);color:#171106;border:0;flex-basis:100%;font-size:15px;padding:15px}
+#moveBtn:disabled{opacity:.45}
+#selInfo{font-size:13px;line-height:1.4;color:#dbe4ff;margin-bottom:8px}#selInfo b{color:#ffd54f}
+#verdict{margin-top:8px;font-size:12.5px;line-height:1.45;color:#c9d6ff}#verdict .warn{color:#ff8a80;font-weight:800}#verdict .ok{color:#69f0ae;font-weight:800}
+.inv{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.inv::-webkit-scrollbar{display:none}
+.boxchip{flex:0 0 auto;border:2px solid transparent;border-radius:12px;padding:7px 9px;font-size:11px;font-weight:800;color:#10131c;cursor:pointer;text-align:left;line-height:1.35}
+.boxchip.sel{border-color:#fff;box-shadow:0 0 0 2px #ffb300}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;align-items:end}
+label{font-size:10px;letter-spacing:.05em;text-transform:uppercase;opacity:.88;display:flex;justify-content:space-between;gap:6px}
+label output{color:#ffd54f;font-weight:900}
+input[type=range]{width:100%;accent-color:#ffb300;height:24px;margin:0}
+select{width:100%;padding:10px;border-radius:10px;background:#151d30;color:#fff;border:1px solid rgba(255,255,255,.2);font-weight:800}
+.check{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;text-transform:none;letter-spacing:0}
+.check input{width:20px;height:20px;accent-color:#ff5252}
+.phys{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pcard{background:#121a2c;border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:9px;font-size:12px;line-height:1.5}
+.pcard h3{margin:0 0 3px;font-size:12px;letter-spacing:.06em}.pcard b{color:#ffd54f}
+.bar{height:8px;background:#26314a;border-radius:99px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5252,#ffb300,#69f0ae);transition:width .4s}
+.hidden{display:none!important}
+@media(min-width:760px){.panel{left:auto;width:460px;max-height:62vh}.modes{bottom:auto;top:118px;justify-content:flex-end;padding-right:14px}#step{top:112px}.logo{font-size:29px}}
 </style></head><body>
-<div id="scene" aria-label="Simulador 3D de paletización"></div>
-<div class="hud"><div><div class="logo">PALETI<span>ZA</span></div><div class="tag" id="modeTag">Supermercado · repaletizar por sección</div></div>
+<div id="scene" aria-label="Simulador 3D de repaletización entre dos palés"></div>
+<div class="hud"><div><div class="logo">PALETI<span>ZA</span> <span style="font-size:.55em">V2</span></div><div class="tag" id="modeTag">Supermercado · palé mixto → por sección</div></div>
 <div class="stats">
-<div class="chip"><b id="sLayer">–</b><i>por capa</i></div>
-<div class="chip"><b id="sTotal">–</b><i>total</i></div>
-<div class="chip"><b id="sUse">–</b><i>superficie</i></div>
-<div class="chip"><b id="sWeight">–</b><i>peso kg</i></div>
-<div class="chip"><b id="sStab">–</b><i>estabilidad</i></div>
+<div class="chip"><b id="sA">–</b><i>origen</i></div>
+<div class="chip"><b id="sB">–</b><i>destino</i></div>
+<div class="chip" id="chipStab"><b id="sStab">–</b><i>estabilidad</i></div>
+<div class="chip" id="chipCrush"><b id="sCrush">0</b><i>aplastadas</i></div>
+<div class="chip"><b id="sKg">–</b><i>peso kg</i></div>
 </div></div>
-<div class="hint">Arrastrá para girar · pellizcá para zoom</div>
+<div id="step">① Tocá una caja para agarrarla</div>
 <nav class="modes" id="modes">
 <button class="mode on" data-m="super">🛒 Supermercado</button>
 <button class="mode" data-m="logi">📦 Centro logístico</button>
@@ -54,239 +61,465 @@ button.big{flex:1;border:0;border-radius:14px;padding:14px 10px;font-weight:900;
 <button class="mode" data-m="robot">🤖 Paletizadora</button>
 </nav>
 <section class="panel">
-<div class="sliders">
-<div><label>Largo caja <output id="oL"></output></label><input id="inL" type="range" min="20" max="80" step="2"></div>
-<div><label>Ancho caja <output id="oW"></output></label><input id="inW" type="range" min="15" max="60" step="1"></div>
-<div><label>Alto caja <output id="oH"></output></label><input id="inH" type="range" min="10" max="50" step="1"></div>
-<div><label>Capas <output id="oLayers"></output></label><input id="inLayers" type="range" min="1" max="10" step="1"></div>
-<div><label>Peso unidad <output id="oKg"></output></label><input id="inKg" type="range" min="1" max="40" step="1"></div>
-<div><label>Palé <output id="oPallet"></output></label><input id="inPallet" type="range" min="0" max="2" step="1"></div>
+<div class="tabs">
+<button class="tab on" data-tab="move">✋ Mover</button>
+<button class="tab" data-tab="inv">📦 Inventario</button>
+<button class="tab" data-tab="phys">⚖️ Físicas</button>
 </div>
-<div class="legend" id="legend"></div>
-<div class="actions"><button class="big" id="play">▶ PALETIZAR</button><button class="big" id="explode">Desarmar</button><button class="big" id="spin">⟳</button></div>
+<div id="tab-move">
+<div id="selInfo">Tocá cualquier caja del palé <b>ORIGEN</b> (izquierda) o del <b>DESTINO</b> (derecha). También podés <b>arrastrarla</b> al otro palé. Girar la cámara: arrastrá el fondo.</div>
+<div class="actions">
+<button class="big" id="moveBtn" disabled>⇄ MOVER AL OTRO PALÉ</button>
+<button class="big" id="autoBtn">✨ Auto-repaletizar por sección</button>
+<button class="big" id="sortBtn">⬇ Pesado abajo</button>
+<button class="big" id="mixBtn">🔀 Mezclar origen</button>
+<button class="big" id="explodeBtn">Desarmar</button>
+<button class="big" id="spinBtn">⟳ Girar</button>
+</div>
 <div id="verdict" role="status"></div>
+</div>
+<div id="tab-inv" class="hidden">
+<div class="inv" id="invList"></div>
+<div class="form">
+<div><label>Sección / tipo</label><select id="fSection"></select></div>
+<div><label>Tamaño</label><select id="fSize">
+<option value="40,30,22">Chica 40×30×22</option>
+<option value="60,40,30" selected>Mediana 60×40×30</option>
+<option value="80,50,38">Grande 80×50×38</option>
+<option value="50,50,50">Cubo 50×50×50</option>
+<option value="100,40,25">Larga 100×40×25</option>
+<option value="30,25,18">Mini 30×25×18</option>
+</select></div>
+<div><label>Peso <output id="oKg">8 kg</output></label><input id="fKg" type="range" min="1" max="40" value="8"></div>
+<label class="check"><input id="fFragile" type="checkbox"> ⚠️ Frágil (se aplasta)</label>
+<button class="big" id="addBtn" style="background:linear-gradient(135deg,#ffb300,#ff6f00);color:#171106;border:0">＋ Agregar al origen</button>
+<button class="big" id="delBtn">🗑 Quitar seleccionada</button>
+</div>
+<div id="verdict2" style="font-size:12px;margin-top:8px;color:#c9d6ff">Cada caja tiene tamaño, peso y sección propios. Poné una pesada sobre una frágil y mirá la consecuencia.</div>
+</div>
+<div id="tab-phys" class="hidden">
+<div class="phys">
+<div class="pcard"><h3>🟠 PALÉ ORIGEN</h3><div id="physA"></div></div>
+<div class="pcard"><h3>🟢 PALÉ DESTINO</h3><div id="physB"></div></div>
+</div>
+<div style="font-size:12px;margin-top:8px;color:#c9d6ff;line-height:1.5">La esfera brillante es el <b style="color:#ffd54f">centro de gravedad</b>. Si se corre del centro o sube mucho, crece el riesgo de vuelco. Caja <b style="color:#ff8a80">aplastada</b> = carga encima mayor a lo que aguanta.</div>
+</div>
 </section>
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const PALLETS=[[120,80,"EUR 120×80"],[120,100,"120×100"],[100,100,"100×100"]];
-const MODES={
- super:{tag:"Supermercado · repaletizar por sección",L:60,W:40,H:30,layers:4,kg:8,pallet:0,sky:0x0a1020,fog:0x0a1020,accent:0xffb300,
-  sections:[["Cocina",0xff7043],["Salado",0xffca28],["Droguería",0x42a5f5],["Pescadería",0x26c6da],["Charcutería",0xef5350],["Panadería",0xd4a373]]},
- logi:{tag:"Centro logístico · cross-dock alta rotación",L:50,W:35,H:32,layers:6,kg:12,pallet:1,sky:0x0b0d12,fog:0x0b0d12,accent:0xff6f00,sections:[["Caja",0xc68b4e]]},
- sacos:{tag:"Fábrica · sacos con o sin paletizadora",L:60,W:40,H:18,layers:8,kg:25,pallet:0,sky:0x10131a,fog:0x10131a,accent:0x90caf9,sections:[["Saco",0xe8e0cc]]},
- robot:{tag:"Paletizadora robot · capa a capa",L:60,W:40,H:28,layers:5,kg:15,pallet:0,sky:0x080b14,fog:0x080b14,accent:0x69f0ae,sections:[["Caja",0xb0bec5]]}
+const PL=120,PW=80,PALLET_Y=14.4,OFFSET=86;
+const SECTIONS={
+ super:[["Cocina",0xff7043],["Salado",0xffca28],["Droguería",0x42a5f5],["Pescadería",0x26c6da],["Charcutería",0xef5350],["Panadería",0xd4a373]],
+ logi:[["Frágil",0xef5350],["Pesado",0x8d6e63],["Ligero",0xffca28],["Voluminoso",0x42a5f5],["Estándar",0xc68b4e]],
+ sacos:[["Cemento",0xb0bec5],["Arena",0xd4a373],["Cal",0xe8e0cc],["Yeso",0xf5f5f5]],
+ robot:[["Caja A",0x69f0ae],["Caja B",0x42a5f5],["Caja C",0xffca28],["Frágil",0xef5350]]
 };
-let mode="super",exploded=false,spinning=true,animating=false;
-const state={L:60,W:40,H:30,layers:4,kg:8,pallet:0};
-// --- Optimizador de capa: prueba rejillas en ambas orientaciones y filas mixtas (conserva el cálculo base por piso) ---
-function layerPatterns(PL,PW,L,W){
- const pats=[];
- const grid=(a,b,rot)=>{const nx=Math.floor(PL/a),ny=Math.floor(PW/b),items=[];
-   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)items.push({x:-PL/2+a/2+i*a+(PL-nx*a)/2,z:-PW/2+b/2+j*b+(PW-ny*b)/2,a,b,rot});
-   return items};
- pats.push({name:"rejilla a lo largo",items:grid(L,W,0)});
- pats.push({name:"rejilla girada 90°",items:grid(W,L,1)});
- // filas mixtas: k filas orientadas A + resto B
- for(let k=1;k<Math.floor(PW/W);k++){
-   const items=[];let z=-PW/2;
-   for(let r=0;r<k;r++){const nx=Math.floor(PL/L);for(let i=0;i<nx;i++)items.push({x:-PL/2+L/2+i*L+(PL-nx*L)/2,z:z+W/2,a:L,b:W,rot:0});z+=W}
-   const rowsB=Math.floor((PW-k*W)/L),nxB=Math.floor(PL/W);
-   for(let r=0;r<rowsB;r++)for(let i=0;i<nxB;i++)items.push({x:-PL/2+W/2+i*W+(PL-nxB*W)/2,z:z+L/2+r*L,a:W,b:L,rot:1});
-   if(items.length)pats.push({name:"filas mixtas entrelazadas",items});
- }
- pats.sort((p,q)=>q.items.length-p.items.length);
- return pats[0];
-}
-function compute(){
- const[PL,PW]=PALLETS[state.pallet];
- const pat=layerPatterns(PL,PW,state.L,state.W);
- const per=pat.items.length,total=per*state.layers;
- const use=per*state.L*state.W/(PL*PW)*100;
- const height=14+state.layers*state.H,weight=total*state.kg;
- // estabilidad: aprovechamiento + entrelazado entre capas + altura/peso
- let stab=55+use*0.35-(state.layers>6?(state.layers-6)*4:0)-(height>180?12:0)+(pat.name.includes("mixtas")?6:4);
- stab=Math.max(5,Math.min(99,Math.round(stab)));
- return{PL,PW,pat,per,total,use,height,weight,stab};
-}
-// --- Escena 3D ---
+const MODES={
+ super:{tag:"Supermercado · palé mixto → por sección",sky:0x0a1020,accent:0xffb300},
+ logi:{tag:"Centro logístico · cross-dock entre palés",sky:0x0b0d12,accent:0xff6f00},
+ sacos:{tag:"Fábrica · sacos con o sin paletizadora",sky:0x10131a,accent:0x90caf9},
+ robot:{tag:"Paletizadora robot · mueve caja a caja",sky:0x080b14,accent:0x69f0ae}
+};
+// preset: [secciónIdx,L,W,H,kg,frágil,palé]
+const PRESETS={
+ super:[[0,60,40,30,9,0,0],[1,50,35,26,6,0,0],[2,40,30,22,4,1,0],[3,60,40,24,11,0,0],[4,45,32,20,7,1,0],[5,55,38,28,3,1,0],[0,40,30,22,5,0,0],[1,60,40,30,12,0,0],[2,50,35,26,6,0,0],[3,45,32,20,8,1,0],[5,40,30,22,2,1,0],[4,60,40,28,10,0,0],[1,40,30,20,4,0,0],[0,50,35,26,7,0,0],[2,60,40,30,9,0,1],[2,40,30,22,4,1,1]],
+ logi:[[1,60,40,32,22,0,0],[0,45,32,24,3,1,0],[4,50,35,30,10,0,0],[3,80,50,38,7,0,0],[2,40,30,22,2,1,0],[1,50,40,30,18,0,0],[4,60,40,28,12,0,0],[0,40,30,20,2,1,0],[3,60,45,35,6,0,0],[2,50,35,26,3,0,0],[4,45,32,24,8,0,1],[4,45,32,24,8,0,1]],
+ sacos:[[0,60,40,18,25,0,0],[1,60,40,18,25,0,0],[2,55,38,16,20,0,0],[3,55,38,16,15,1,0],[0,60,40,18,25,0,0],[1,60,40,18,25,0,0],[2,55,38,16,20,0,0],[0,60,40,18,25,0,0],[3,55,38,16,15,1,0],[1,60,40,18,25,0,1],[1,60,40,18,25,0,1]],
+ robot:[[0,60,40,28,14,0,0],[1,50,35,26,10,0,0],[3,45,32,22,3,1,0],[2,60,40,30,12,0,0],[0,40,30,22,6,0,0],[1,60,40,28,15,0,0],[2,50,35,26,9,0,0],[3,40,30,20,2,1,0],[0,60,40,28,14,0,1]]
+};
+let mode="super",boxes=[],selected=null,exploded=false,spinning=true,nextId=1;
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $("scene").appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(46,1,1,4000);
-let theta=.7,phi=1.02,radius=340,target=new THREE.Vector3(0,55,0);
+let theta=.55,phi=1.0,radius=430,target=new THREE.Vector3(0,52,0);
 function cam(){camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 addEventListener("resize",resize);resize();
-scene.add(new THREE.HemisphereLight(0xdfe8ff,0x1a140d,.85));
-const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(160,260,120);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-220;sun.shadow.camera.right=220;sun.shadow.camera.top=220;sun.shadow.camera.bottom=-220;
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x1a140d,.9));
+const sun=new THREE.DirectionalLight(0xffffff,1.65);sun.position.set(180,300,140);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-300;sun.shadow.camera.right=300;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;
 scene.add(sun);
-const glow=new THREE.PointLight(0xffb300,900,700);glow.position.set(-160,140,-120);scene.add(glow);
-// suelo almacén
-const floor=new THREE.Mesh(new THREE.CircleGeometry(520,48),new THREE.MeshStandardMaterial({color:0x141a28,roughness:.9}));
+const glow=new THREE.PointLight(0xffb300,1100,900);glow.position.set(-200,160,-140);scene.add(glow);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(640,48),new THREE.MeshStandardMaterial({color:0x141a28,roughness:.9}));
 floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-const grid=new THREE.GridHelper(900,45,0x2a3550,0x1c2438);grid.position.y=.2;scene.add(grid);
-// estanterías de fondo
+const grid=new THREE.GridHelper(1000,50,0x2a3550,0x1c2438);grid.position.y=.2;scene.add(grid);
 const rackMat=new THREE.MeshStandardMaterial({color:0x2456a6,roughness:.6});
 const beamMat=new THREE.MeshStandardMaterial({color:0xff8f00,roughness:.5});
 for(let s=-1;s<=1;s+=2)for(let i=0;i<5;i++){
  const rack=new THREE.Group();
- for(const x of[-70,70])for(const z of[-18,18]){const post=new THREE.Mesh(new THREE.BoxGeometry(6,190,6),rackMat);post.position.set(x,95,z);rack.add(post)}
- for(let lv=0;lv<4;lv++){const beam=new THREE.Mesh(new THREE.BoxGeometry(146,7,40),beamMat);beam.position.y=22+lv*52;rack.add(beam);
-  for(let b=0;b<4;b++){const bx=new THREE.Mesh(new THREE.BoxGeometry(30,34,32),new THREE.MeshStandardMaterial({color:[0xc68b4e,0xb07a45,0xd9a05b][b%3],roughness:.85}));
-   bx.position.set(-52+b*35,42+lv*52,0);rack.add(bx)}}
- rack.position.set(s*330,0,-260+i*130);rack.rotation.y=s*Math.PI/2;scene.add(rack);
+ for(const x of[-70,70])for(const z of[-18,18]){const p=new THREE.Mesh(new THREE.BoxGeometry(6,200,6),rackMat);p.position.set(x,100,z);rack.add(p)}
+ for(let lv=0;lv<4;lv++){const beam=new THREE.Mesh(new THREE.BoxGeometry(146,7,40),beamMat);beam.position.y=22+lv*54;rack.add(beam);
+  for(let b=0;b<4;b++){const bx=new THREE.Mesh(new THREE.BoxGeometry(30,36,32),new THREE.MeshStandardMaterial({color:[0xc68b4e,0xb07a45,0xd9a05b][b%3],roughness:.85}));
+   bx.position.set(-52+b*35,44+lv*54,0);rack.add(bx)}}
+ rack.position.set(s*400,0,-300+i*150);rack.rotation.y=s*Math.PI/2;scene.add(rack);
 }
-let world=null,boxes=[],robot=null,conveyor=null;
 function woodTex(){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");
  g.fillStyle="#b5854d";g.fillRect(0,0,128,128);g.strokeStyle="rgba(90,55,20,.55)";
  for(let i=0;i<26;i++){g.beginPath();g.moveTo(0,Math.random()*128);g.bezierCurveTo(40,Math.random()*128,90,Math.random()*128,128,Math.random()*128);g.stroke()}
- const t=new THREE.CanvasTexture(c);return t}
-function boxTex(color,label){const c=document.createElement("canvas");c.width=256;c.height=256;const g=c.getContext("2d");
- g.fillStyle="#"+color.toString(16).padStart(6,"0");g.fillRect(0,0,256,256);
- g.fillStyle="rgba(255,255,255,.16)";g.fillRect(0,0,256,34);g.fillRect(108,0,40,256);
- g.strokeStyle="rgba(0,0,0,.28)";g.lineWidth=6;g.strokeRect(3,3,250,250);
- g.fillStyle="rgba(20,16,10,.85)";g.font="900 30px system-ui";g.textAlign="center";
- g.fillText(label.toUpperCase(),128,150);g.font="700 19px system-ui";g.fillText("↑↑  FRÁGIL",128,186);
  return new THREE.CanvasTexture(c)}
-function build(animate){
- if(world)scene.remove(world);
- world=new THREE.Group();boxes=[];robot=null;conveyor=null;
- const r=compute(),M=MODES[mode];
- scene.background=new THREE.Color(M.sky);scene.fog=new THREE.Fog(M.fog,620,1500);
- glow.color.setHex(M.accent);
- // palé
- const wood=new THREE.MeshStandardMaterial({map:woodTex(),roughness:.85});
- const pallet=new THREE.Group();
- for(let i=0;i<5;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(r.PL,2.4,r.PW/5-1.4),wood);
-  plank.position.set(0,13,-r.PW/2+r.PW/10+i*r.PW/5);plank.castShadow=plank.receiveShadow=true;pallet.add(plank)}
- for(const x of[-r.PL/2+8,0,r.PL/2-8])for(const z of[-r.PW/2+8,0,r.PW/2-8]){
-  const block=new THREE.Mesh(new THREE.BoxGeometry(13,10,13),wood);block.position.set(x,6,z);block.castShadow=true;pallet.add(block)}
- for(let i=0;i<3;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(r.PL,2.2,13),wood);
-  plank.position.set(0,1.2,-r.PW/2+7+i*(r.PW-14)/2);pallet.add(plank)}
- world.add(pallet);
- // cajas / sacos
- const mats=M.sections.map(([label,color])=>new THREE.MeshStandardMaterial({map:boxTex(color,label),roughness:.8}));
- let idx=0;
- for(let layer=0;layer<state.layers;layer++){
-  const items=layer%2?r.pat.items.map(it=>({...it,x:-it.x,z:-it.z})):r.pat.items; // entrelazado espejo
-  for(const it of items){
-   let mesh;
-   if(mode==="sacos"){
-     mesh=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshStandardMaterial({color:0xe8e0cc,roughness:.95}));
-     mesh.scale.set(it.a/2,state.H/2,it.b/2);
-   }else{
-     mesh=new THREE.Mesh(new THREE.BoxGeometry(it.a-1.2,state.H-1,it.b-1.2),mats[idx%M.sections.length]);
-   }
-   const y=14.4+state.H/2+layer*state.H;
-   mesh.position.set(it.x,y,it.z);mesh.castShadow=mesh.receiveShadow=true;
-   mesh.userData={home:new THREE.Vector3(it.x,y,it.z),layer,order:idx,
-     from:new THREE.Vector3(it.x+(Math.random()-.5)*260,y+190+Math.random()*90,it.z-230-Math.random()*80),
-     spin:(Math.random()-.5)*2.4};
-   if(animate){mesh.position.copy(mesh.userData.from);mesh.rotation.y=mesh.userData.spin}
-   world.add(mesh);boxes.push(mesh);idx++;
-  }
- }
- // cinta transportadora (logístico / robot)
+const wood=new THREE.MeshStandardMaterial({map:woodTex(),roughness:.85});
+function makePallet(x,label,color){
+ const g=new THREE.Group();g.position.x=x;
+ for(let i=0;i<5;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(PL,2.4,PW/5-1.4),wood);p.position.set(0,13,-PW/2+PW/10+i*PW/5);p.castShadow=p.receiveShadow=true;g.add(p)}
+ for(const bx of[-PL/2+8,0,PL/2-8])for(const bz of[-PW/2+8,0,PW/2-8]){const b=new THREE.Mesh(new THREE.BoxGeometry(13,10,13),wood);b.position.set(bx,6,bz);b.castShadow=true;g.add(b)}
+ for(let i=0;i<3;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(PL,2.2,13),wood);p.position.set(0,1.2,-PW/2+7+i*(PW-14)/2);g.add(p)}
+ const ring=new THREE.Mesh(new THREE.RingGeometry(78,84,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.55,side:THREE.DoubleSide}));
+ ring.rotation.x=-Math.PI/2;ring.position.y=.6;g.add(ring);g.userData.ring=ring;
+ const c=document.createElement("canvas");c.width=512;c.height=96;const ctx=c.getContext("2d");
+ ctx.fillStyle="#"+color.toString(16).padStart(6,"0");ctx.beginPath();if(ctx.roundRect)ctx.roundRect(6,10,500,76,38);else ctx.rect(6,10,500,76);ctx.fill();
+ ctx.fillStyle="#14100a";ctx.font="900 44px system-ui";ctx.textAlign="center";ctx.fillText(label,256,64);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+ sp.scale.set(118,22,1);sp.position.set(0,196,0);g.add(sp);
+ scene.add(g);return g;
+}
+const palletGroups=[makePallet(-OFFSET,"⬅ ORIGEN",0xffb300),makePallet(OFFSET,"DESTINO ➡",0x69f0ae)];
+// CG markers
+const cgMarkers=[0,1].map(i=>{
+ const m=new THREE.Mesh(new THREE.SphereGeometry(5,20,14),new THREE.MeshBasicMaterial({color:0xffd54f}));
+ const lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,-60,0)]);
+ const line=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xffd54f,transparent:true,opacity:.8}));
+ const g=new THREE.Group();g.add(m);g.add(line);g.position.x=i?OFFSET:-OFFSET;scene.add(g);return g;
+});
+let extras=null,robot=null;
+function buildExtras(){
+ if(extras)scene.remove(extras);extras=new THREE.Group();robot=null;
  if(mode==="logi"||mode==="robot"){
-  conveyor=new THREE.Group();
-  const belt=new THREE.Mesh(new THREE.BoxGeometry(300,6,56),new THREE.MeshStandardMaterial({color:0x222836,roughness:.7}));
-  belt.position.set(-235,42,-40);belt.castShadow=belt.receiveShadow=true;conveyor.add(belt);
-  for(let i=0;i<9;i++){const roller=new THREE.Mesh(new THREE.CylinderGeometry(3,3,54,12),new THREE.MeshStandardMaterial({color:0x8fa3bf,metalness:.7,roughness:.35}));
-   roller.rotation.x=Math.PI/2;roller.position.set(-365+i*33,46,-40);conveyor.add(roller)}
-  for(const x of[-360,-110])for(const z of[-62,-18]){const leg=new THREE.Mesh(new THREE.BoxGeometry(6,42,6),rackMat);leg.position.set(x,21,z);conveyor.add(leg)}
-  world.add(conveyor);
+  const belt=new THREE.Mesh(new THREE.BoxGeometry(330,6,54),new THREE.MeshStandardMaterial({color:0x222836,roughness:.7}));
+  belt.position.set(0,40,-128);belt.castShadow=belt.receiveShadow=true;extras.add(belt);
+  for(let i=0;i<10;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(3,3,52,12),new THREE.MeshStandardMaterial({color:0x8fa3bf,metalness:.7,roughness:.35}));
+   r.rotation.x=Math.PI/2;r.position.set(-150+i*33,44,-128);extras.add(r)}
+  for(const x of[-155,155])for(const z of[-150,-106]){const leg=new THREE.Mesh(new THREE.BoxGeometry(6,40,6),rackMat);leg.position.set(x,20,z);extras.add(leg)}
  }
- // robot paletizador
  if(mode==="robot"){
   robot=new THREE.Group();
   const steel=new THREE.MeshStandardMaterial({color:0xff8f00,metalness:.45,roughness:.4});
   const dark=new THREE.MeshStandardMaterial({color:0x26303f,metalness:.6,roughness:.4});
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(26,32,22,24),dark);base.position.y=11;base.castShadow=true;robot.add(base);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(24,30,22,24),dark);base.position.y=11;base.castShadow=true;robot.add(base);
   const turret=new THREE.Group();turret.position.y=22;robot.add(turret);
-  const shoulder=new THREE.Mesh(new THREE.BoxGeometry(30,44,30),steel);shoulder.position.y=22;shoulder.castShadow=true;turret.add(shoulder);
-  const arm1=new THREE.Group();arm1.position.y=44;turret.add(arm1);
-  const a1=new THREE.Mesh(new THREE.BoxGeometry(16,120,16),steel);a1.position.y=55;a1.castShadow=true;arm1.add(a1);
-  const arm2=new THREE.Group();arm2.position.y=112;arm1.add(arm2);
-  const a2=new THREE.Mesh(new THREE.BoxGeometry(13,105,13),steel);a2.position.y=46;a2.castShadow=true;arm2.add(a2);
-  const grip=new THREE.Mesh(new THREE.BoxGeometry(64,6,46),dark);grip.position.y=102;grip.castShadow=true;arm2.add(grip);
-  robot.position.set(150,0,-95);robot.userData={turret,arm1,arm2};
-  world.add(robot);
+  const sh=new THREE.Mesh(new THREE.BoxGeometry(28,42,28),steel);sh.position.y=21;sh.castShadow=true;turret.add(sh);
+  const arm1=new THREE.Group();arm1.position.y=42;turret.add(arm1);
+  const a1=new THREE.Mesh(new THREE.BoxGeometry(15,115,15),steel);a1.position.y=52;a1.castShadow=true;arm1.add(a1);
+  const arm2=new THREE.Group();arm2.position.y=106;arm1.add(arm2);
+  const a2=new THREE.Mesh(new THREE.BoxGeometry(12,100,12),steel);a2.position.y=44;a2.castShadow=true;arm2.add(a2);
+  const grip=new THREE.Mesh(new THREE.BoxGeometry(60,6,44),dark);grip.position.y=98;grip.castShadow=true;arm2.add(grip);
+  robot.position.set(0,0,-128);robot.userData={turret,arm1,arm2};extras.add(robot);
  }
- scene.add(world);
- updateHUD(r);
- return r;
+ scene.add(extras);
 }
-function updateHUD(r){
- $("sLayer").textContent=r.per;$("sTotal").textContent=r.total;
- $("sUse").textContent=Math.round(r.use)+"%";$("sWeight").textContent=r.weight;
- $("sStab").textContent=r.stab+"/100";
- const warn=r.weight>1000?" ⚠️ Superás 1.000 kg: revisá límite del palé y la carretilla.":r.height>200?" ⚠️ Altura mayor a 2 m: ojo con estabilidad y transporte.":"";
- $("verdict").innerHTML=`Patrón ganador: <b>${r.pat.name}</b> · ${r.per} por capa × ${state.layers} capas = <b>${r.total} unidades</b> · altura total <b>${r.height} cm</b> · aprovechamiento <b>${r.use.toFixed(1)}%</b>.${warn}`;
- const lg=$("legend");
- if(mode==="super"){lg.style.display="flex";lg.innerHTML=MODES.super.sections.map(([n,c])=>`<span style="background:#${c.toString(16).padStart(6,"0")}">${n}</span>`).join("")}
- else lg.style.display="none";
+function boxTexture(b){
+ const c=document.createElement("canvas");c.width=256;c.height=256;const g=c.getContext("2d");
+ g.fillStyle="#"+b.color.toString(16).padStart(6,"0");g.fillRect(0,0,256,256);
+ g.fillStyle="rgba(255,255,255,.16)";g.fillRect(0,0,256,32);g.fillRect(108,0,40,256);
+ g.strokeStyle="rgba(0,0,0,.3)";g.lineWidth=7;g.strokeRect(3,3,250,250);
+ g.fillStyle="rgba(20,16,10,.88)";g.textAlign="center";
+ g.font="900 29px system-ui";g.fillText(b.section.toUpperCase(),128,118);
+ g.font="800 25px system-ui";g.fillText(b.L+"×"+b.W+"×"+b.H,128,154);
+ g.font="900 27px system-ui";g.fillText(b.kg+" kg"+(b.fragile?"  ⚠ FRÁGIL":""),128,192);
+ return new THREE.CanvasTexture(c);
 }
-function syncOutputs(){
- $("oL").textContent=state.L+" cm";$("oW").textContent=state.W+" cm";$("oH").textContent=state.H+" cm";
- $("oLayers").textContent=state.layers;$("oKg").textContent=state.kg+" kg";$("oPallet").textContent=PALLETS[state.pallet][2];
- $("inL").value=state.L;$("inW").value=state.W;$("inH").value=state.H;$("inLayers").value=state.layers;$("inKg").value=state.kg;$("inPallet").value=state.pallet;
+function makeMesh(b){
+ let mesh;
+ if(mode==="sacos"){
+  mesh=new THREE.Mesh(new THREE.SphereGeometry(1,22,15),new THREE.MeshStandardMaterial({color:b.color,roughness:.95}));
+  mesh.scale.set(b.L/2,b.H/2,b.W/2);
+ }else{
+  mesh=new THREE.Mesh(new THREE.BoxGeometry(b.L-1.4,b.H-1,b.W-1.4),
+   new THREE.MeshStandardMaterial({map:boxTexture(b),roughness:.8,emissive:0x000000}));
+ }
+ mesh.castShadow=mesh.receiveShadow=true;mesh.userData.boxId=b.id;
+ b.mesh=mesh;scene.add(mesh);return mesh;
 }
-let animStart=0;
-function play(){build(true);animating=true;animStart=performance.now();exploded=false;$("explode").textContent="Desarmar"}
-$("play").onclick=play;
-$("explode").onclick=()=>{exploded=!exploded;$("explode").textContent=exploded?"Armar":"Desarmar"};
-$("spin").onclick=()=>{spinning=!spinning;$("spin").style.opacity=spinning?1:.45};
-for(const[id,key]of[["inL","L"],["inW","W"],["inH","H"],["inLayers","layers"],["inKg","kg"],["inPallet","pallet"]])
- $(id).oninput=e=>{state[key]=+e.target.value;syncOutputs();build(false)};
+function addBox(secIdx,L,W,H,kg,fragile,pallet,animateFrom){
+ const[section,color]=SECTIONS[mode][secIdx%SECTIONS[mode].length];
+ const b={id:nextId++,section,color,L,W,H,kg,fragile:!!fragile,pallet,order:boxes.length,
+  x:0,z:0,y:0,rot:false,loadAbove:0,crushed:0,tilt:0,fly:null};
+ boxes.push(b);makeMesh(b);
+ layout();
+ if(animateFrom){b.mesh.position.copy(animateFrom);b.fly={t:0,from:animateFrom.clone()};}
+ else b.mesh.position.copy(homePos(b));
+ return b;
+}
+function removeBox(b){scene.remove(b.mesh);boxes=boxes.filter(x=>x!==b);if(selected===b)select(null);layout();refresh();}
+function homePos(b){
+ const px=b.pallet?OFFSET:-OFFSET;
+ return new THREE.Vector3(px+b.x,PALLET_Y+b.y+b.H/2,b.z);
+}
+// --- Empaquetado por estantes/capas: respeta orden de llegada, prueba girar 90° ---
+function packPallet(p){
+ const list=boxes.filter(b=>b.pallet===p).sort((a,b)=>a.order-b.order);
+ let y=0,layerH=0,free=[{x:-PL/2,z:-PW/2,w:PL,d:PW}];
+ for(const b of list){
+  let best=null;
+  for(let attempt=0;attempt<2&&!best;attempt++){
+   free.forEach((f,fi)=>{
+    for(const[a,c,rot]of[[b.L,b.W,false],[b.W,b.L,true]]){
+     if(a<=f.w+0.01&&c<=f.d+0.01){
+      const score=(f.w*f.d-a*c)+Math.abs(f.w-a)*4;
+      if(!best||score<best.score)best={f,fi,a,c,rot,score};
+     }
+    }
+   });
+   if(!best){y+=layerH;layerH=0;free=[{x:-PL/2,z:-PW/2,w:PL,d:PW}];}
+  }
+  if(!best){const a=Math.min(b.L,PL),c=Math.min(b.W,PW);best={f:free[0],fi:0,a,c,rot:false};}
+  const{f,fi,a,c,rot}=best;
+  b.x=f.x+a/2;b.z=f.z+c/2;b.y=y;b.rot=rot;b.a=a;b.c=c;
+  layerH=Math.max(layerH,b.H);
+  free.splice(fi,1);
+  if(f.w-a>4)free.push({x:f.x+a,z:f.z,w:f.w-a,d:c});
+  if(f.d-c>4)free.push({x:f.x,z:f.z+c,w:f.w,d:f.d-c});
+  free.sort((u,v)=>u.w*u.d-v.w*v.d);
+ }
+ return list;
+}
+function overlapArea(a,b){
+ const dx=Math.min(a.x+a.a/2,b.x+b.a/2)-Math.max(a.x-a.a/2,b.x-b.a/2);
+ const dz=Math.min(a.z+a.c/2,b.z+b.c/2)-Math.max(a.z-a.c/2,b.z-b.c/2);
+ return dx>0&&dz>0?dx*dz:0;
+}
+function physics(p){
+ const list=boxes.filter(b=>b.pallet===p);
+ const kg=list.reduce((s,b)=>s+b.kg,0);
+ const height=list.length?Math.max(...list.map(b=>b.y+b.H))+PALLET_Y:0;
+ const use=list.length?Math.min(100,list.filter(b=>b.y===0).reduce((s,b)=>s+b.a*b.c,0)/(PL*PW)*100):0;
+ let cgx=0,cgz=0,cgy=0;
+ for(const b of list){cgx+=b.x*b.kg;cgz+=b.z*b.kg;cgy+=(b.y+b.H/2)*b.kg;}
+ if(kg){cgx/=kg;cgz/=kg;cgy/=kg;}
+ const offset=Math.hypot(cgx/(PL/2),cgz/(PW/2)); // 0 centro, 1 borde
+ // carga encima y aplastamiento
+ let crushed=0;
+ for(const b of list){
+  let load=0;
+  for(const o of list){if(o===b||o.y<b.y+b.H-1)continue;
+   const ov=overlapArea(b,o);if(ov>0)load+=o.kg*Math.min(1,ov/(o.a*o.c));}
+  b.loadAbove=Math.round(load*10)/10;
+  const capacity=b.fragile?6:Math.max(18,b.kg*2.2);
+  b.crushed=load>capacity?Math.min(1,(load-capacity)/capacity):0;
+  if(b.crushed>0)crushed++;
+  b.tilt=b.crushed*.16*(b.x>=0?1:-1);
+ }
+ const heavyTop=list.length?list.reduce((s,b)=>s+(b.y>60?b.kg:0),0)/Math.max(1,kg):0;
+ let stab=list.length?92-offset*46-Math.max(0,height-150)*.22-heavyTop*26-crushed*9:100;
+ stab=Math.max(3,Math.min(99,Math.round(stab)));
+ const risk=stab>=75?"bajo":stab>=55?"medio":stab>=35?"alto":"¡VUELCO!";
+ return{list,count:list.length,kg,height:Math.round(height),use:Math.round(use),cgx,cgz,cgy,offset,crushed,stab,risk};
+}
+let phys=[null,null];
+function layout(){packPallet(0);packPallet(1);phys=[physics(0),physics(1)];}
+function refresh(){
+ const[a,b]=phys;
+ $("sA").textContent=a.count;$("sB").textContent=b.count;
+ const stab=Math.min(a.count?a.stab:100,b.count?b.stab:100);
+ $("sStab").textContent=stab+"/100";$("chipStab").classList.toggle("bad",stab<55);
+ const crush=a.crushed+b.crushed;$("sCrush").textContent=crush;$("chipCrush").classList.toggle("bad",crush>0);
+ $("sKg").textContent=a.kg+b.kg;
+ const fmt=(p,name)=>p.count?`Cajas <b>${p.count}</b> · <b>${p.kg} kg</b> · altura <b>${p.height} cm</b><br>Base ocupada <b>${p.use}%</b> · CG corrido <b>${Math.round(p.offset*100)}%</b> del centro<br>Estabilidad <b>${p.stab}/100</b> · riesgo vuelco <b>${p.risk}</b><div class="bar"><i style="width:${p.stab}%"></i></div>${p.crushed?`⚠️ <b>${p.crushed} aplastada(s)</b> por carga encima`:"Sin aplastamiento ✔"}`
+  :`Vacío. Tocá una caja del otro palé y movela acá.`;
+ $("physA").innerHTML=fmt(a);$("physB").innerHTML=fmt(b);
+ const warns=[];
+ for(const[p,name]of[[a,"Origen"],[b,"Destino"]]){
+  if(p.kg>1000)warns.push(`${name}: ${p.kg} kg supera 1.000 kg.`);
+  if(p.height>200)warns.push(`${name}: altura ${p.height} cm, más de 2 m.`);
+  if(p.crushed)warns.push(`${name}: ${p.crushed} caja(s) aplastada(s), pesado sobre frágil/liviano.`);
+  if(p.count&&p.stab<55)warns.push(`${name}: estabilidad ${p.stab}/100, riesgo de vuelco ${p.risk}.`);
+  if(p.count&&p.offset>.45)warns.push(`${name}: centro de gravedad corrido ${Math.round(p.offset*100)}% hacia un borde.`);
+ }
+ $("verdict").innerHTML=warns.length?warns.map(w=>`<span class="warn">⚠️ ${w}</span>`).join("<br>")
+  :`<span class="ok">✔ Sin consecuencias graves:</span> peso, altura, CG y aplastamiento dentro de lo sano.`;
+ // inventario
+ $("invList").innerHTML=boxes.slice().sort((x,y)=>x.pallet-y.pallet||x.order-y.order).map(b=>
+  `<button class="boxchip ${selected===b?"sel":""}" data-id="${b.id}" style="background:#${b.color.toString(16).padStart(6,"0")}">
+   ${b.pallet?"🟢":"🟠"} ${b.section}<br>${b.L}×${b.W}×${b.H} · ${b.kg}kg${b.fragile?" ⚠":""}${b.crushed>0?" 💥":""}</button>`).join("")
+  ||"<span style='font-size:12px'>Sin cajas. Agregá una abajo.</span>";
+ // CG markers
+ phys.forEach((p,i)=>{
+  const g=cgMarkers[i];g.visible=p.count>0;
+  if(p.count)g.position.set((i?OFFSET:-OFFSET)+p.cgx,PALLET_Y+p.cgy,p.cgz);
+  g.children[0].material.color.setHex(p.stab>=75?0x69f0ae:p.stab>=55?0xffd54f:0xff5252);
+ });
+ palletGroups.forEach((g,i)=>{g.userData.ring.material.opacity=selected&&selected.pallet!==i?.95:.45;});
+}
+function select(b){
+ selected=b;
+ boxes.forEach(x=>{if(x.mesh.material.emissive)x.mesh.material.emissive.setHex(x===b?0x664400:0x000000);});
+ $("moveBtn").disabled=!b;
+ if(b){
+  $("moveBtn").textContent=`⇄ MOVER ${b.section.toUpperCase()} ${b.kg}kg AL PALÉ ${b.pallet?"ORIGEN":"DESTINO"}`;
+  $("selInfo").innerHTML=`Agarrada: <b>${b.section}</b> ${b.L}×${b.W}×${b.H} cm · <b>${b.kg} kg</b>${b.fragile?" · ⚠️ frágil":""} · está en <b>${b.pallet?"DESTINO":"ORIGEN"}</b>${b.loadAbove?` · carga encima: <b>${b.loadAbove} kg</b>`:""}${b.crushed>0?" · 💥 <b>se está aplastando</b>":""}.<br>② Tocá el otro palé, arrastrala, o pulsá MOVER.`;
+  $("step").textContent="② Tocá el otro palé o pulsá MOVER";
+ }else{
+  $("moveBtn").textContent="⇄ MOVER AL OTRO PALÉ";
+  $("selInfo").innerHTML="Tocá cualquier caja del palé <b>ORIGEN</b> (izquierda) o del <b>DESTINO</b> (derecha). También podés <b>arrastrarla</b> al otro palé. Girar la cámara: arrastrá el fondo.";
+  $("step").textContent="① Tocá una caja para agarrarla";
+ }
+ refresh();
+}
+function moveBox(b,to){
+ if(!b||b.pallet===to)return;
+ const from=b.mesh.position.clone();
+ b.pallet=to;b.order=Math.max(0,...boxes.map(x=>x.order))+1;
+ layout();
+ b.fly={t:0,from};
+ select(b);
+ $("step").textContent=`✔ ${b.section} ahora en ${to?"DESTINO":"ORIGEN"} — mirá las consecuencias`;
+}
+$("moveBtn").onclick=()=>selected&&moveBox(selected,1-selected.pallet);
+$("autoBtn").onclick=()=>{
+ // sección elegida: la de la caja agarrada o la más numerosa en origen
+ const origin=boxes.filter(b=>b.pallet===0);
+ if(!origin.length){$("step").textContent="Origen vacío: nada que repaletizar";return;}
+ let section=selected?selected.section:null;
+ if(!section){const counts={};origin.forEach(b=>counts[b.section]=(counts[b.section]||0)+1);
+  section=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];}
+ const moving=origin.filter(b=>b.section===section)
+  .sort((a,b)=>(b.kg-a.kg)||(a.fragile-b.fragile)); // pesado abajo, frágil arriba
+ moving.forEach((b,i)=>{const from=b.mesh.position.clone();b.pallet=1;b.order=1000+i;b.fly={t:-i*.22,from};});
+ // reordenar destino completo: pesado abajo
+ boxes.filter(b=>b.pallet===1).sort((a,b)=>(b.kg-a.kg)||(a.fragile-b.fragile))
+  .forEach((b,i)=>{if(!moving.includes(b))b.order=900+i;});
+ layout();select(moving[moving.length-1]||null);
+ $("step").textContent=`✨ ${moving.length} caja(s) de ${section} al DESTINO, pesado abajo`;
+};
+$("sortBtn").onclick=()=>{
+ for(const p of[0,1])boxes.filter(b=>b.pallet===p)
+  .sort((a,b)=>(b.kg-a.kg)||(a.fragile-b.fragile)).forEach((b,i)=>b.order=i);
+ layout();refresh();$("step").textContent="⬇ Reordenado: pesado abajo, frágil arriba";
+};
+$("mixBtn").onclick=()=>{
+ boxes.forEach(b=>{b.pallet=0;b.order=Math.random()*100;});
+ layout();select(null);$("step").textContent="🔀 Palé mixto en ORIGEN: repaletizalo por sección";
+};
+$("explodeBtn").onclick=e=>{exploded=!exploded;e.target.textContent=exploded?"Armar":"Desarmar";};
+$("spinBtn").onclick=e=>{spinning=!spinning;e.target.style.opacity=spinning?1:.45;};
+$("addBtn").onclick=()=>{
+ const[L,W,H]=$("fSize").value.split(",").map(Number);
+ const b=addBox(+$("fSection").value,L,W,H,+$("fKg").value,$("fFragile").checked,0,
+  new THREE.Vector3(-OFFSET,260,-160));
+ select(b);$("step").textContent=`＋ ${b.section} ${b.kg}kg cayó en ORIGEN`;
+};
+$("delBtn").onclick=()=>{if(selected){const s=selected.section;removeBox(selected);$("step").textContent=`🗑 ${s} quitada`;}};
+$("fKg").oninput=e=>$("oKg").textContent=e.target.value+" kg";
+$("invList").addEventListener("click",e=>{
+ const chip=e.target.closest(".boxchip");if(!chip)return;
+ const b=boxes.find(x=>x.id===+chip.dataset.id);if(b)select(b);
+});
+document.querySelector(".tabs").addEventListener("click",e=>{
+ const t=e.target.closest(".tab");if(!t)return;
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
+ for(const k of["move","inv","phys"])$("tab-"+k).classList.toggle("hidden",k!==t.dataset.tab);
+ refresh();
+});
+function loadMode(m){
+ mode=m;exploded=false;
+ boxes.slice().forEach(b=>scene.remove(b.mesh));boxes=[];selected=null;nextId=1;
+ scene.background=new THREE.Color(MODES[m].sky);scene.fog=new THREE.Fog(MODES[m].sky,700,1700);
+ glow.color.setHex(MODES[m].accent);
+ $("modeTag").textContent=MODES[m].tag;
+ $("fSection").innerHTML=SECTIONS[m].map(([n],i)=>`<option value="${i}">${n}</option>`).join("");
+ buildExtras();
+ PRESETS[m].forEach((p,i)=>{
+  const b=addBox(p[0],p[1],p[2],p[3],p[4],p[5],p[6]);
+  b.mesh.position.copy(homePos(b)).y+=240;b.fly={t:-i*.09,from:b.mesh.position.clone()};
+ });
+ layout();select(null);
+}
 $("modes").addEventListener("click",e=>{
  const b=e.target.closest(".mode");if(!b)return;
  document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("on",x===b));
- mode=b.dataset.m;const M=MODES[mode];
- Object.assign(state,{L:M.L,W:M.W,H:M.H,layers:M.layers,kg:M.kg,pallet:M.pallet});
- $("modeTag").textContent=M.tag;syncOutputs();play();
+ loadMode(b.dataset.m);
 });
-// órbita táctil / ratón
-const el=renderer.domElement;let drag=null,pinch=0;
-el.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)});
-el.addEventListener("pointermove",e=>{if(!drag)return;theta-=(e.clientX-drag.x)*.006;phi=Math.max(.25,Math.min(1.45,phi-(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY}});
-el.addEventListener("pointerup",()=>drag=null);
-el.addEventListener("touchmove",e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
- if(pinch)radius=Math.max(170,Math.min(620,radius*pinch/d));pinch=d}},{passive:true});
+// --- Interacción: tocar caja, tocar palé, arrastrar caja, orbitar fondo ---
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),el=renderer.domElement;
+let drag=null,pinch=0,downAt=0,downPos=null,dragBox=null;
+function pick(e){
+ ptr.x=(e.clientX/innerWidth)*2-1;ptr.y=-(e.clientY/innerHeight)*2+1;
+ ray.setFromCamera(ptr,camera);
+ const hits=ray.intersectObjects(boxes.map(b=>b.mesh));
+ if(hits.length)return{box:boxes.find(b=>b.id===hits[0].object.userData.boxId)};
+ const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),pt=new THREE.Vector3();
+ if(ray.ray.intersectPlane(plane,pt)){
+  if(Math.abs(pt.x+OFFSET)<78&&Math.abs(pt.z)<62)return{pallet:0,point:pt};
+  if(Math.abs(pt.x-OFFSET)<78&&Math.abs(pt.z)<62)return{pallet:1,point:pt};
+  return{point:pt};
+ }
+ return{};
+}
+el.addEventListener("pointerdown",e=>{
+ downAt=performance.now();downPos={x:e.clientX,y:e.clientY};
+ const hit=pick(e);
+ if(hit.box){select(hit.box);dragBox={box:hit.box,moved:false};}
+ drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);
+});
+el.addEventListener("pointermove",e=>{
+ if(dragBox&&downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>14){
+  dragBox.moved=true;spinning=false;
+  const hit=pick(e);
+  if(hit.point){const b=dragBox.box;
+   b.mesh.position.set(hit.point.x,Math.max(70,b.mesh.position.y),hit.point.z);}
+  return;
+ }
+ if(!drag||dragBox)return;
+ theta-=(e.clientX-drag.x)*.006;phi=Math.max(.25,Math.min(1.45,phi-(e.clientY-drag.y)*.005));
+ drag={x:e.clientX,y:e.clientY};
+});
+el.addEventListener("pointerup",e=>{
+ const quick=performance.now()-downAt<350;
+ const still=downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)<12;
+ if(dragBox&&dragBox.moved){
+  const hit=pick(e),b=dragBox.box;
+  const to=hit.point?(hit.point.x>0?1:0):1-b.pallet;
+  if(to!==b.pallet)moveBox(b,to);else{b.fly={t:0,from:b.mesh.position.clone()};}
+ }else if(quick&&still){
+  const hit=pick(e);
+  if(hit.box)select(hit.box);
+  else if(hit.pallet!==undefined&&selected&&selected.pallet!==hit.pallet)moveBox(selected,hit.pallet);
+  else if(hit.pallet!==undefined)$("step").textContent="① Primero tocá una caja del otro palé";
+ }
+ drag=null;dragBox=null;downPos=null;
+});
+el.addEventListener("touchmove",e=>{if(e.touches.length===2){
+ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+ if(pinch)radius=Math.max(240,Math.min(760,radius*pinch/d));pinch=d;}},{passive:true});
 el.addEventListener("touchend",()=>pinch=0);
-el.addEventListener("wheel",e=>{radius=Math.max(170,Math.min(620,radius+e.deltaY*.25))},{passive:true});
+el.addEventListener("wheel",e=>{radius=Math.max(240,Math.min(760,radius+e.deltaY*.3))},{passive:true});
 const ease=t=>1-Math.pow(1-t,3);
+let last=performance.now();
 function tick(now){
  requestAnimationFrame(tick);
- if(spinning&&!drag)theta+=.0016;
- if(animating){
-  const t=(now-animStart)/1000;let done=true;
-  for(const b of boxes){
-   const local=Math.max(0,Math.min(1,(t-b.userData.order*.055)/.85));
-   if(local<1)done=false;
-   const e=ease(local);
-   b.position.lerpVectors(b.userData.from,b.userData.home,e);
-   b.position.y+=Math.sin(e*Math.PI)*26;
-   b.rotation.y=b.userData.spin*(1-e);
-   const squash=local>=1?1:1; b.scale.y=(mode==="sacos"?state.H/2:1)*squash;
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(spinning&&!drag&&!selected)theta+=.0012;
+ for(const b of boxes){
+  const home=homePos(b);
+  if(exploded)home.y+=b.y*.55;
+  if(b.fly){
+   b.fly.t+=dt*1.15;
+   if(b.fly.t<0){b.mesh.position.copy(b.fly.from);}
+   else if(b.fly.t>=1){b.fly=null;b.mesh.position.copy(home);}
+   else{const e=ease(b.fly.t);
+    b.mesh.position.lerpVectors(b.fly.from,home,e);
+    b.mesh.position.y+=Math.sin(e*Math.PI)*95;
+    b.mesh.rotation.y=(1-e)*1.6;}
+  }else if(!(dragBox&&dragBox.box===b&&dragBox.moved)){
+   b.mesh.position.lerp(home,.12);
+   b.mesh.rotation.y+=( (b.rot?Math.PI/2:0)-b.mesh.rotation.y)*.15;
   }
-  if(done)animating=false;
- }else{
-  for(const b of boxes){
-   const targetPos=b.userData.home.clone();
-   if(exploded)targetPos.y+=b.userData.layer*26;
-   b.position.lerp(targetPos,.09);
-  }
+  // consecuencias visibles: aplastamiento + inclinación
+  const squash=1-b.crushed*.42;
+  if(mode==="sacos")b.mesh.scale.set(b.L/2*(1+b.crushed*.25),b.H/2*squash,b.W/2*(1+b.crushed*.25));
+  else b.mesh.scale.set(1+b.crushed*.14,squash,1+b.crushed*.14);
+  b.mesh.rotation.z+=(b.tilt-b.mesh.rotation.z)*.08;
+  if(b===selected&&!b.fly)b.mesh.position.y+=Math.sin(now/220)*1.6+3;
  }
  if(robot){const u=robot.userData,t=now/1000;
-  u.turret.rotation.y=Math.sin(t*.55)*.85;
+  u.turret.rotation.y=Math.sin(t*.55)*.9;
   u.arm1.rotation.z=-.55+Math.sin(t*.55+1.2)*.34;
   u.arm2.rotation.z=1.05+Math.cos(t*.55+1.2)*.42;}
  cam();renderer.render(scene,camera);
 }
-syncOutputs();play();requestAnimationFrame(tick);
+loadMode("super");requestAnimationFrame(tick);
 </script></body></html>
