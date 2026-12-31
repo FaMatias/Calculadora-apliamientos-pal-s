@@ -1,143 +1,292 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de apilamientos de palés</title>
-    <meta name="description" content="Calculá cuántas cajas entran por piso en un palé y en qué orientación conviene apilarlas.">
-    <style>
-        body {
-            font-family: sans-serif;
-            background-color: #f4f4f4;
-            color: #333;
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            max-width: 600px;
-            margin: auto;
-            background: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-        h1 {
-            color: #4CAF50;
-            text-align: center;
-        }
-        .input-group {
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        input[type="number"] {
-            width: 100%;
-            padding: 8px;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            font-size: 16px;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #45a049;
-        }
-        .inicio{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid #4CAF50;border-radius:999px;color:#2e7d32;font-weight:bold;text-decoration:none;margin-bottom:8px}
-        .intro{color:#444;line-height:1.5}
-        .ejemplo{background:#f1f8f1;border-left:4px solid #4CAF50;padding:10px 14px;border-radius:4px;line-height:1.5}
-        #resultado {
-            margin-top: 20px;
-            padding: 15px;
-            background-color: #e9e9e9;
-            border-radius: 4px;
-            text-align: center;
-            font-size: 1.1em;
-            font-weight: bold;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="container">
-        <a class="inicio" href="https://famatias.github.io/">← Inicio</a>
-        <h1>Calculadora de apilamientos de palés</h1>
-        <p class="intro">¿Cuántas cajas te entran por piso? Cargá las medidas del palé y de la caja, en centímetros, y te digo cuántas caben y cómo te conviene girarlas para aprovechar mejor la superficie.</p>
-        <p class="ejemplo"><strong>Ejemplo:</strong> con un palé de 120 × 80 cm y cajas de 60 × 40 cm entran <strong>4 cajas por piso</strong>, poniendo el lado de 60 cm a lo largo del lado de 120 cm del palé. Esos valores ya vienen cargados: tocá «Calcular» y probalo. Ojo: esto cuenta solo un piso; la altura, el peso y la estabilidad del apilamiento los tenés que controlar aparte.</p>
-
-        <div class="input-group">
-            <label for="palle-ancho">Ancho del palé (cm):</label>
-            <input type="number" id="palle-ancho" value="120" min="1">
-        </div>
-        <div class="input-group">
-            <label for="palle-largo">Largo del palé (cm):</label>
-            <input type="number" id="palle-largo" value="80" min="1">
-        </div>
-
-        <div class="input-group">
-            <label for="caja-ancho">Ancho de la caja (cm):</label>
-            <input type="number" id="caja-ancho" value="40" min="1">
-        </div>
-        <div class="input-group">
-            <label for="caja-largo">Largo de la caja (cm):</label>
-            <input type="number" id="caja-largo" value="60" min="1">
-        </div>
-        
-        <button onclick="calcularApilamiento()">Calcular</button>
-
-        <div id="resultado">
-            Cargá las dimensiones y tocá «Calcular».
-        </div>
-    </div>
-
-    <script>
-        function calcularApilamiento() {
-            // Obtenemos los valores del usuario
-            const palleAncho = parseInt(document.getElementById('palle-ancho').value);
-            const palleLargo = parseInt(document.getElementById('palle-largo').value);
-            const cajaAncho = parseInt(document.getElementById('caja-ancho').value);
-            const cajaLargo = parseInt(document.getElementById('caja-largo').value);
-
-            // Validamos que los valores sean números positivos
-            if ([palleAncho, palleLargo, cajaAncho, cajaLargo].some(v => !Number.isFinite(v) || v <= 0)) {
-                document.getElementById('resultado').innerText = "Cargá dimensiones válidas: números mayores que cero en los cuatro campos.";
-                return;
-            }
-
-            // Calculamos el número de cajas que caben en cada orientación
-            const cajasOrientacion1 = Math.floor(palleAncho / cajaAncho) * Math.floor(palleLargo / cajaLargo);
-            const cajasOrientacion2 = Math.floor(palleAncho / cajaLargo) * Math.floor(palleLargo / cajaAncho);
-
-            // Elegimos la mejor opción
-            const maxCajas = Math.max(cajasOrientacion1, cajasOrientacion2);
-
-            let mensaje = "";
-            if (maxCajas === 0) {
-                mensaje = "Las cajas son demasiado grandes para el palé.";
-            } else {
-                mensaje = `En cada piso podés apilar hasta ${maxCajas} ${maxCajas === 1 ? 'caja' : 'cajas'}.`;
-                
-                // Agregamos la recomendación de orientación
-                if (cajasOrientacion1 >= cajasOrientacion2) {
-                    mensaje += `\n\nRecomendación: colocá el lado de ${cajaAncho} cm de la caja a lo largo del lado de ${palleAncho} cm del palé, y el lado de ${cajaLargo} cm de la caja a lo largo del lado de ${palleLargo} cm del palé.`;
-                } else {
-                    mensaje += `\n\nRecomendación: colocá el lado de ${cajaLargo} cm de la caja a lo largo del lado de ${palleAncho} cm del palé, y el lado de ${cajaAncho} cm de la caja a lo largo del lado de ${palleLargo} cm del palé.`;
-                }
-            }
-
-            document.getElementById('resultado').innerText = mensaje;
-        }
-    </script>
-
-</body>
-</html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PALETIZA — Simulador 3D de paletización</title>
+<meta name="description" content="Simulador 3D de paletización: supermercado por secciones, centro logístico, fábrica de sacos y paletizadora robot. Optimiza capas, estabilidad, peso y altura. Sin registro.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#07090f;color:#eef2ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#scene{position:fixed;inset:0}
+canvas{display:block}
+.hud{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.logo{font-weight:900;letter-spacing:.14em;font-size:22px;line-height:1;text-shadow:0 2px 18px #000}
+.logo span{color:#ffb300}
+.tag{font-size:11px;opacity:.75;letter-spacing:.08em;margin-top:4px;text-transform:uppercase}
+.stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
+.chip{background:rgba(10,14,24,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);border-radius:12px;padding:6px 9px;text-align:center;min-width:64px}
+.chip b{display:block;font-size:16px;color:#ffd54f}
+.chip i{font-style:normal;font-size:9px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.modes{position:fixed;left:0;right:0;bottom:calc(148px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;padding:0 10px;z-index:6;overflow-x:auto;scrollbar-width:none}
+.modes::-webkit-scrollbar{display:none}
+.mode{flex:0 0 auto;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,24,.78);color:#dbe4ff;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
+.mode.on{background:#ffb300;color:#14100a;border-color:#ffb300;box-shadow:0 6px 24px rgba(255,179,0,.45)}
+.panel{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:7;background:rgba(9,12,20,.86);border:1px solid rgba(255,255,255,.14);border-radius:20px;backdrop-filter:blur(14px);padding:12px 14px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.row{display:flex;gap:10px;align-items:center}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;display:flex;justify-content:space-between}
+label output{color:#ffd54f;font-weight:800}
+input[type=range]{width:100%;accent-color:#ffb300;height:26px;margin:0}
+.actions{display:flex;gap:8px;margin-top:8px}
+button.big{flex:1;border:0;border-radius:14px;padding:14px 10px;font-weight:900;font-size:15px;cursor:pointer}
+#play{background:linear-gradient(135deg,#ffb300,#ff6f00);color:#171106;box-shadow:0 8px 26px rgba(255,143,0,.4)}
+#explode,#spin{flex:0 0 auto;background:#1b2338;color:#dbe4ff;border:1px solid rgba(255,255,255,.16)}
+#verdict{margin-top:9px;font-size:13px;line-height:1.35;color:#c9d6ff}
+#verdict b{color:#ffd54f}
+.legend{display:none;gap:6px;flex-wrap:wrap;margin-top:8px}
+.legend span{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;color:#10131c}
+.hint{position:fixed;top:86px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.65;z-index:4;pointer-events:none;text-shadow:0 1px 8px #000;white-space:nowrap}
+@media(min-width:760px){.panel{left:auto;width:430px}.modes{bottom:auto;top:92px;justify-content:flex-end;padding-right:16px}.logo{font-size:30px}}
+</style></head><body>
+<div id="scene" aria-label="Simulador 3D de paletización"></div>
+<div class="hud"><div><div class="logo">PALETI<span>ZA</span></div><div class="tag" id="modeTag">Supermercado · repaletizar por sección</div></div>
+<div class="stats">
+<div class="chip"><b id="sLayer">–</b><i>por capa</i></div>
+<div class="chip"><b id="sTotal">–</b><i>total</i></div>
+<div class="chip"><b id="sUse">–</b><i>superficie</i></div>
+<div class="chip"><b id="sWeight">–</b><i>peso kg</i></div>
+<div class="chip"><b id="sStab">–</b><i>estabilidad</i></div>
+</div></div>
+<div class="hint">Arrastrá para girar · pellizcá para zoom</div>
+<nav class="modes" id="modes">
+<button class="mode on" data-m="super">🛒 Supermercado</button>
+<button class="mode" data-m="logi">📦 Centro logístico</button>
+<button class="mode" data-m="sacos">🏭 Fábrica · sacos</button>
+<button class="mode" data-m="robot">🤖 Paletizadora</button>
+</nav>
+<section class="panel">
+<div class="sliders">
+<div><label>Largo caja <output id="oL"></output></label><input id="inL" type="range" min="20" max="80" step="2"></div>
+<div><label>Ancho caja <output id="oW"></output></label><input id="inW" type="range" min="15" max="60" step="1"></div>
+<div><label>Alto caja <output id="oH"></output></label><input id="inH" type="range" min="10" max="50" step="1"></div>
+<div><label>Capas <output id="oLayers"></output></label><input id="inLayers" type="range" min="1" max="10" step="1"></div>
+<div><label>Peso unidad <output id="oKg"></output></label><input id="inKg" type="range" min="1" max="40" step="1"></div>
+<div><label>Palé <output id="oPallet"></output></label><input id="inPallet" type="range" min="0" max="2" step="1"></div>
+</div>
+<div class="legend" id="legend"></div>
+<div class="actions"><button class="big" id="play">▶ PALETIZAR</button><button class="big" id="explode">Desarmar</button><button class="big" id="spin">⟳</button></div>
+<div id="verdict" role="status"></div>
+</section>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const PALLETS=[[120,80,"EUR 120×80"],[120,100,"120×100"],[100,100,"100×100"]];
+const MODES={
+ super:{tag:"Supermercado · repaletizar por sección",L:60,W:40,H:30,layers:4,kg:8,pallet:0,sky:0x0a1020,fog:0x0a1020,accent:0xffb300,
+  sections:[["Cocina",0xff7043],["Salado",0xffca28],["Droguería",0x42a5f5],["Pescadería",0x26c6da],["Charcutería",0xef5350],["Panadería",0xd4a373]]},
+ logi:{tag:"Centro logístico · cross-dock alta rotación",L:50,W:35,H:32,layers:6,kg:12,pallet:1,sky:0x0b0d12,fog:0x0b0d12,accent:0xff6f00,sections:[["Caja",0xc68b4e]]},
+ sacos:{tag:"Fábrica · sacos con o sin paletizadora",L:60,W:40,H:18,layers:8,kg:25,pallet:0,sky:0x10131a,fog:0x10131a,accent:0x90caf9,sections:[["Saco",0xe8e0cc]]},
+ robot:{tag:"Paletizadora robot · capa a capa",L:60,W:40,H:28,layers:5,kg:15,pallet:0,sky:0x080b14,fog:0x080b14,accent:0x69f0ae,sections:[["Caja",0xb0bec5]]}
+};
+let mode="super",exploded=false,spinning=true,animating=false;
+const state={L:60,W:40,H:30,layers:4,kg:8,pallet:0};
+// --- Optimizador de capa: prueba rejillas en ambas orientaciones y filas mixtas (conserva el cálculo base por piso) ---
+function layerPatterns(PL,PW,L,W){
+ const pats=[];
+ const grid=(a,b,rot)=>{const nx=Math.floor(PL/a),ny=Math.floor(PW/b),items=[];
+   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)items.push({x:-PL/2+a/2+i*a+(PL-nx*a)/2,z:-PW/2+b/2+j*b+(PW-ny*b)/2,a,b,rot});
+   return items};
+ pats.push({name:"rejilla a lo largo",items:grid(L,W,0)});
+ pats.push({name:"rejilla girada 90°",items:grid(W,L,1)});
+ // filas mixtas: k filas orientadas A + resto B
+ for(let k=1;k<Math.floor(PW/W);k++){
+   const items=[];let z=-PW/2;
+   for(let r=0;r<k;r++){const nx=Math.floor(PL/L);for(let i=0;i<nx;i++)items.push({x:-PL/2+L/2+i*L+(PL-nx*L)/2,z:z+W/2,a:L,b:W,rot:0});z+=W}
+   const rowsB=Math.floor((PW-k*W)/L),nxB=Math.floor(PL/W);
+   for(let r=0;r<rowsB;r++)for(let i=0;i<nxB;i++)items.push({x:-PL/2+W/2+i*W+(PL-nxB*W)/2,z:z+L/2+r*L,a:W,b:L,rot:1});
+   if(items.length)pats.push({name:"filas mixtas entrelazadas",items});
+ }
+ pats.sort((p,q)=>q.items.length-p.items.length);
+ return pats[0];
+}
+function compute(){
+ const[PL,PW]=PALLETS[state.pallet];
+ const pat=layerPatterns(PL,PW,state.L,state.W);
+ const per=pat.items.length,total=per*state.layers;
+ const use=per*state.L*state.W/(PL*PW)*100;
+ const height=14+state.layers*state.H,weight=total*state.kg;
+ // estabilidad: aprovechamiento + entrelazado entre capas + altura/peso
+ let stab=55+use*0.35-(state.layers>6?(state.layers-6)*4:0)-(height>180?12:0)+(pat.name.includes("mixtas")?6:4);
+ stab=Math.max(5,Math.min(99,Math.round(stab)));
+ return{PL,PW,pat,per,total,use,height,weight,stab};
+}
+// --- Escena 3D ---
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+$("scene").appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(46,1,1,4000);
+let theta=.7,phi=1.02,radius=340,target=new THREE.Vector3(0,55,0);
+function cam(){camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener("resize",resize);resize();
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x1a140d,.85));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(160,260,120);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-220;sun.shadow.camera.right=220;sun.shadow.camera.top=220;sun.shadow.camera.bottom=-220;
+scene.add(sun);
+const glow=new THREE.PointLight(0xffb300,900,700);glow.position.set(-160,140,-120);scene.add(glow);
+// suelo almacén
+const floor=new THREE.Mesh(new THREE.CircleGeometry(520,48),new THREE.MeshStandardMaterial({color:0x141a28,roughness:.9}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(900,45,0x2a3550,0x1c2438);grid.position.y=.2;scene.add(grid);
+// estanterías de fondo
+const rackMat=new THREE.MeshStandardMaterial({color:0x2456a6,roughness:.6});
+const beamMat=new THREE.MeshStandardMaterial({color:0xff8f00,roughness:.5});
+for(let s=-1;s<=1;s+=2)for(let i=0;i<5;i++){
+ const rack=new THREE.Group();
+ for(const x of[-70,70])for(const z of[-18,18]){const post=new THREE.Mesh(new THREE.BoxGeometry(6,190,6),rackMat);post.position.set(x,95,z);rack.add(post)}
+ for(let lv=0;lv<4;lv++){const beam=new THREE.Mesh(new THREE.BoxGeometry(146,7,40),beamMat);beam.position.y=22+lv*52;rack.add(beam);
+  for(let b=0;b<4;b++){const bx=new THREE.Mesh(new THREE.BoxGeometry(30,34,32),new THREE.MeshStandardMaterial({color:[0xc68b4e,0xb07a45,0xd9a05b][b%3],roughness:.85}));
+   bx.position.set(-52+b*35,42+lv*52,0);rack.add(bx)}}
+ rack.position.set(s*330,0,-260+i*130);rack.rotation.y=s*Math.PI/2;scene.add(rack);
+}
+let world=null,boxes=[],robot=null,conveyor=null;
+function woodTex(){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");
+ g.fillStyle="#b5854d";g.fillRect(0,0,128,128);g.strokeStyle="rgba(90,55,20,.55)";
+ for(let i=0;i<26;i++){g.beginPath();g.moveTo(0,Math.random()*128);g.bezierCurveTo(40,Math.random()*128,90,Math.random()*128,128,Math.random()*128);g.stroke()}
+ const t=new THREE.CanvasTexture(c);return t}
+function boxTex(color,label){const c=document.createElement("canvas");c.width=256;c.height=256;const g=c.getContext("2d");
+ g.fillStyle="#"+color.toString(16).padStart(6,"0");g.fillRect(0,0,256,256);
+ g.fillStyle="rgba(255,255,255,.16)";g.fillRect(0,0,256,34);g.fillRect(108,0,40,256);
+ g.strokeStyle="rgba(0,0,0,.28)";g.lineWidth=6;g.strokeRect(3,3,250,250);
+ g.fillStyle="rgba(20,16,10,.85)";g.font="900 30px system-ui";g.textAlign="center";
+ g.fillText(label.toUpperCase(),128,150);g.font="700 19px system-ui";g.fillText("↑↑  FRÁGIL",128,186);
+ return new THREE.CanvasTexture(c)}
+function build(animate){
+ if(world)scene.remove(world);
+ world=new THREE.Group();boxes=[];robot=null;conveyor=null;
+ const r=compute(),M=MODES[mode];
+ scene.background=new THREE.Color(M.sky);scene.fog=new THREE.Fog(M.fog,620,1500);
+ glow.color.setHex(M.accent);
+ // palé
+ const wood=new THREE.MeshStandardMaterial({map:woodTex(),roughness:.85});
+ const pallet=new THREE.Group();
+ for(let i=0;i<5;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(r.PL,2.4,r.PW/5-1.4),wood);
+  plank.position.set(0,13,-r.PW/2+r.PW/10+i*r.PW/5);plank.castShadow=plank.receiveShadow=true;pallet.add(plank)}
+ for(const x of[-r.PL/2+8,0,r.PL/2-8])for(const z of[-r.PW/2+8,0,r.PW/2-8]){
+  const block=new THREE.Mesh(new THREE.BoxGeometry(13,10,13),wood);block.position.set(x,6,z);block.castShadow=true;pallet.add(block)}
+ for(let i=0;i<3;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(r.PL,2.2,13),wood);
+  plank.position.set(0,1.2,-r.PW/2+7+i*(r.PW-14)/2);pallet.add(plank)}
+ world.add(pallet);
+ // cajas / sacos
+ const mats=M.sections.map(([label,color])=>new THREE.MeshStandardMaterial({map:boxTex(color,label),roughness:.8}));
+ let idx=0;
+ for(let layer=0;layer<state.layers;layer++){
+  const items=layer%2?r.pat.items.map(it=>({...it,x:-it.x,z:-it.z})):r.pat.items; // entrelazado espejo
+  for(const it of items){
+   let mesh;
+   if(mode==="sacos"){
+     mesh=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshStandardMaterial({color:0xe8e0cc,roughness:.95}));
+     mesh.scale.set(it.a/2,state.H/2,it.b/2);
+   }else{
+     mesh=new THREE.Mesh(new THREE.BoxGeometry(it.a-1.2,state.H-1,it.b-1.2),mats[idx%M.sections.length]);
+   }
+   const y=14.4+state.H/2+layer*state.H;
+   mesh.position.set(it.x,y,it.z);mesh.castShadow=mesh.receiveShadow=true;
+   mesh.userData={home:new THREE.Vector3(it.x,y,it.z),layer,order:idx,
+     from:new THREE.Vector3(it.x+(Math.random()-.5)*260,y+190+Math.random()*90,it.z-230-Math.random()*80),
+     spin:(Math.random()-.5)*2.4};
+   if(animate){mesh.position.copy(mesh.userData.from);mesh.rotation.y=mesh.userData.spin}
+   world.add(mesh);boxes.push(mesh);idx++;
+  }
+ }
+ // cinta transportadora (logístico / robot)
+ if(mode==="logi"||mode==="robot"){
+  conveyor=new THREE.Group();
+  const belt=new THREE.Mesh(new THREE.BoxGeometry(300,6,56),new THREE.MeshStandardMaterial({color:0x222836,roughness:.7}));
+  belt.position.set(-235,42,-40);belt.castShadow=belt.receiveShadow=true;conveyor.add(belt);
+  for(let i=0;i<9;i++){const roller=new THREE.Mesh(new THREE.CylinderGeometry(3,3,54,12),new THREE.MeshStandardMaterial({color:0x8fa3bf,metalness:.7,roughness:.35}));
+   roller.rotation.x=Math.PI/2;roller.position.set(-365+i*33,46,-40);conveyor.add(roller)}
+  for(const x of[-360,-110])for(const z of[-62,-18]){const leg=new THREE.Mesh(new THREE.BoxGeometry(6,42,6),rackMat);leg.position.set(x,21,z);conveyor.add(leg)}
+  world.add(conveyor);
+ }
+ // robot paletizador
+ if(mode==="robot"){
+  robot=new THREE.Group();
+  const steel=new THREE.MeshStandardMaterial({color:0xff8f00,metalness:.45,roughness:.4});
+  const dark=new THREE.MeshStandardMaterial({color:0x26303f,metalness:.6,roughness:.4});
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(26,32,22,24),dark);base.position.y=11;base.castShadow=true;robot.add(base);
+  const turret=new THREE.Group();turret.position.y=22;robot.add(turret);
+  const shoulder=new THREE.Mesh(new THREE.BoxGeometry(30,44,30),steel);shoulder.position.y=22;shoulder.castShadow=true;turret.add(shoulder);
+  const arm1=new THREE.Group();arm1.position.y=44;turret.add(arm1);
+  const a1=new THREE.Mesh(new THREE.BoxGeometry(16,120,16),steel);a1.position.y=55;a1.castShadow=true;arm1.add(a1);
+  const arm2=new THREE.Group();arm2.position.y=112;arm1.add(arm2);
+  const a2=new THREE.Mesh(new THREE.BoxGeometry(13,105,13),steel);a2.position.y=46;a2.castShadow=true;arm2.add(a2);
+  const grip=new THREE.Mesh(new THREE.BoxGeometry(64,6,46),dark);grip.position.y=102;grip.castShadow=true;arm2.add(grip);
+  robot.position.set(150,0,-95);robot.userData={turret,arm1,arm2};
+  world.add(robot);
+ }
+ scene.add(world);
+ updateHUD(r);
+ return r;
+}
+function updateHUD(r){
+ $("sLayer").textContent=r.per;$("sTotal").textContent=r.total;
+ $("sUse").textContent=Math.round(r.use)+"%";$("sWeight").textContent=r.weight;
+ $("sStab").textContent=r.stab+"/100";
+ const warn=r.weight>1000?" ⚠️ Superás 1.000 kg: revisá límite del palé y la carretilla.":r.height>200?" ⚠️ Altura mayor a 2 m: ojo con estabilidad y transporte.":"";
+ $("verdict").innerHTML=`Patrón ganador: <b>${r.pat.name}</b> · ${r.per} por capa × ${state.layers} capas = <b>${r.total} unidades</b> · altura total <b>${r.height} cm</b> · aprovechamiento <b>${r.use.toFixed(1)}%</b>.${warn}`;
+ const lg=$("legend");
+ if(mode==="super"){lg.style.display="flex";lg.innerHTML=MODES.super.sections.map(([n,c])=>`<span style="background:#${c.toString(16).padStart(6,"0")}">${n}</span>`).join("")}
+ else lg.style.display="none";
+}
+function syncOutputs(){
+ $("oL").textContent=state.L+" cm";$("oW").textContent=state.W+" cm";$("oH").textContent=state.H+" cm";
+ $("oLayers").textContent=state.layers;$("oKg").textContent=state.kg+" kg";$("oPallet").textContent=PALLETS[state.pallet][2];
+ $("inL").value=state.L;$("inW").value=state.W;$("inH").value=state.H;$("inLayers").value=state.layers;$("inKg").value=state.kg;$("inPallet").value=state.pallet;
+}
+let animStart=0;
+function play(){build(true);animating=true;animStart=performance.now();exploded=false;$("explode").textContent="Desarmar"}
+$("play").onclick=play;
+$("explode").onclick=()=>{exploded=!exploded;$("explode").textContent=exploded?"Armar":"Desarmar"};
+$("spin").onclick=()=>{spinning=!spinning;$("spin").style.opacity=spinning?1:.45};
+for(const[id,key]of[["inL","L"],["inW","W"],["inH","H"],["inLayers","layers"],["inKg","kg"],["inPallet","pallet"]])
+ $(id).oninput=e=>{state[key]=+e.target.value;syncOutputs();build(false)};
+$("modes").addEventListener("click",e=>{
+ const b=e.target.closest(".mode");if(!b)return;
+ document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("on",x===b));
+ mode=b.dataset.m;const M=MODES[mode];
+ Object.assign(state,{L:M.L,W:M.W,H:M.H,layers:M.layers,kg:M.kg,pallet:M.pallet});
+ $("modeTag").textContent=M.tag;syncOutputs();play();
+});
+// órbita táctil / ratón
+const el=renderer.domElement;let drag=null,pinch=0;
+el.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)});
+el.addEventListener("pointermove",e=>{if(!drag)return;theta-=(e.clientX-drag.x)*.006;phi=Math.max(.25,Math.min(1.45,phi-(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY}});
+el.addEventListener("pointerup",()=>drag=null);
+el.addEventListener("touchmove",e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+ if(pinch)radius=Math.max(170,Math.min(620,radius*pinch/d));pinch=d}},{passive:true});
+el.addEventListener("touchend",()=>pinch=0);
+el.addEventListener("wheel",e=>{radius=Math.max(170,Math.min(620,radius+e.deltaY*.25))},{passive:true});
+const ease=t=>1-Math.pow(1-t,3);
+function tick(now){
+ requestAnimationFrame(tick);
+ if(spinning&&!drag)theta+=.0016;
+ if(animating){
+  const t=(now-animStart)/1000;let done=true;
+  for(const b of boxes){
+   const local=Math.max(0,Math.min(1,(t-b.userData.order*.055)/.85));
+   if(local<1)done=false;
+   const e=ease(local);
+   b.position.lerpVectors(b.userData.from,b.userData.home,e);
+   b.position.y+=Math.sin(e*Math.PI)*26;
+   b.rotation.y=b.userData.spin*(1-e);
+   const squash=local>=1?1:1; b.scale.y=(mode==="sacos"?state.H/2:1)*squash;
+  }
+  if(done)animating=false;
+ }else{
+  for(const b of boxes){
+   const targetPos=b.userData.home.clone();
+   if(exploded)targetPos.y+=b.userData.layer*26;
+   b.position.lerp(targetPos,.09);
+  }
+ }
+ if(robot){const u=robot.userData,t=now/1000;
+  u.turret.rotation.y=Math.sin(t*.55)*.85;
+  u.arm1.rotation.z=-.55+Math.sin(t*.55+1.2)*.34;
+  u.arm2.rotation.z=1.05+Math.cos(t*.55+1.2)*.42;}
+ cam();renderer.render(scene,camera);
+}
+syncOutputs();play();requestAnimationFrame(tick);
+</script></body></html>

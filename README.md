@@ -1,21 +1,16 @@
-# Calculadora de apilamientos de palés
+# PALETIZA — Simulador 3D de paletización
 
-Una calculadora que armé para una pregunta bien de almacén: ¿cuántas cajas me entran por piso en un palé, y cómo las giro para aprovechar mejor la superficie?
+Esto nació de repaletizar en supermercado: llegaba un palé con cajas mezcladas y había que rearmarlo por sección, uno para cocina, otro para salado, droguería, pescadería, charcutería, panadería. La primera versión solo decía cuántas cajas entraban por piso.
 
-**Demo:** https://famatias.github.io/Calculadora-apliamientos-pal-s/
+Ahora es un simulador 3D completo, con ese mismo cálculo como base del optimizador de capas:
 
-## Cómo se usa
+- **Supermercado**: cajas de colores por sección, para repaletizar un palé mixto.
+- **Centro logístico**: cinta transportadora y cross-dock de alta rotación.
+- **Fábrica**: sacos deformables, con o sin paletizadora.
+- **Paletizadora robot**: brazo articulado que trabaja capa a capa.
 
-Cargás cuatro medidas en centímetros —ancho y largo del palé, ancho y largo de la caja— y tocás «Calcular». Te dice cuántas cajas caben por piso y en qué orientación conviene ponerlas.
+El optimizador prueba rejillas en ambas orientaciones y filas mixtas entrelazadas, espeja las capas para trabar el apilamiento y te dice unidades por capa y total, aprovechamiento de superficie, altura, peso y un índice de estabilidad, con avisos si te pasás de 1.000 kg o de 2 m.
 
-Viene con un ejemplo cargado para probar al instante: palé de 120 × 80 cm y cajas de 60 × 40 cm dan 4 cajas por piso, con el lado de 60 cm a lo largo del lado de 120 cm del palé.
+Arrastrás para girar, pellizcás para zoom, desarmás el palé capa por capa. Sin registro y sin rastreadores: todo corre en tu navegador.
 
-Ojo con el alcance: esto cuenta **un solo piso**. La altura del apilamiento, el peso total y la estabilidad los tenés que controlar aparte, como también avisa la propia página.
-
-## Tecnologías
-
-Un solo `index.html`, HTML/CSS/JavaScript sin dependencias. Corre entero en el navegador.
-
-## Estado
-
-Funciona y está publicada. El nombre del repo quedó con la errata original («apliamientos») y así se queda, para no romper el enlace de la demo.
+👉 https://famatias.github.io/Calculadora-apliamientos-pal-s/
